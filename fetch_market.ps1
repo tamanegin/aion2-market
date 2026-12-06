@@ -376,6 +376,8 @@ $logFile = Join-Path $outDir 'forecast_log.json'
 $log = @()
 if (Test-Path $logFile) { try { $log = @((Get-Content -Raw -Encoding UTF8 $logFile | ConvertFrom-Json).entries) } catch { $log = @() } }
 $capUtc = ConvertTo-Utc $capturedAt
+# An empty answer (maintenance, API trouble) must not overwrite the data or wipe the forecast log.
+if (-not $capUtc -or @($rows).Count -eq 0) { throw "empty data from the API (captured_at: $capturedAt, rows: $(@($rows).Count)); nothing written" }
 if ($doFull -and $capUtc) {
     $snap = [ordered]@{}
     foreach ($r in $rows) { if ($r.price -and $r.fc_short) { $snap[[string]$r.key] = @($r.price, $r.fc_score, $r.early_ch3, $r.vs_asia, $r.asia_ch3, $r.ch3) } }
