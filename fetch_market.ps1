@@ -14,13 +14,15 @@ $base = 'https://aion2.exchange/api'
 $outDir = Join-Path $PSScriptRoot 'data'
 New-Item -ItemType Directory -Force $outDir | Out-Null
 $matNames = (Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'names_ja.json') | ConvertFrom-Json).materials
-# What happened on the Korean server at the same stage (hand-written), used for the 1-month outlook.
-$krForecast = @((Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'data/korea_taiwan.json') | ConvertFrom-Json).forecast)
-
 function Get-Api([string]$path) {
     for ($i = 1; $i -le 4; $i++) {
         try { return Invoke-RestMethod "$base/$path" -TimeoutSec 60 }
-        catch { if ($i -eq 4) { throw "API failed ($path): $($_.Exception.Message)" }; Start-Sleep -Seconds (5 * $i) }
+        catch {
+            # A "not found" style answer will not change on a retry (429 = too many requests will).
+            $code = [int]$_.Exception.Response.StatusCode
+            if ($i -eq 4 -or ($code -ge 400 -and $code -lt 500 -and $code -ne 429)) { throw "API failed ($path): $($_.Exception.Message)" }
+            Start-Sleep -Seconds (5 * $i)
+        }
     }
 }
 
@@ -102,7 +104,7 @@ function Convert-EquipName([string]$en) {
 
 function Get-MaterialGroup([string]$en) {
     switch -Regex ($en) {
-        'Wrathful'             { return '怒り' }
+        'Wrathful|Fearsome'    { return '怒り' }
         'Odyle'                { return 'オード' }
         'Orichalcum'           { return 'オリハルコン' }
         'Gemstone|Decoration|Powder' { if ($en -notmatch 'Spiritstone') { return '宝石' } }
@@ -114,13 +116,18 @@ function Get-MaterialGroup([string]$en) {
     }
 }
 
-# Rarity: equipment from its tier name; materials estimated from the grade word in the name.
+# Rarity: equipment from its tier name; materials from the grade word in the name. The rules give
+# the same grade as the game data on questlog.gg for all 85 materials listed on 2026-12-20.
 function Get-Rarity([string]$en, [int]$rank) {
     if ($rank -ge 6) { return '唯一' }   # Artisan's Splendent and True Dragon Lord
     if ($rank -ge 5) { return '伝承' }
     if ($rank -ge 3) { return '希少' }
     if ($rank -ge 1) { return '一般' }
     switch -Regex ($en) {
+        '^Maddened |^Rampaging '      { return '英雄' }
+        'Robust Balaur'               { return '唯一' }
+        "(Thick|Hard|Durable) Balaur|^Balaur's Essence" { return '伝承' }
+        '^Soft Balaur|^Fresh '        { return '希少' }
         '^Radiant |Wrathful|Ultimate' { return '唯一' }
         "^Pure |^Artisan's"           { return '伝承' }
         "^Fine |^Expert's"            { return '希少' }
@@ -132,7 +139,7 @@ function Get-Rarity([string]$en, [int]$rank) {
 function Test-Mine([string]$sec, [string]$en) {
     if ($sec -eq 'weapons') { return $en -match 'Longsword|Guard' }
     if ($sec -eq 'accessories') { return $en -match ' Ring$|Necklace' }
-    return $en -match 'Wrathful|Odyle|Orichalcum|Ruby|Sapphire|Refining Stone|Balaur Horn|Balaur Scale'
+    return $en -match 'Wrathful|Fearsome|Odyle|Orichalcum|Ruby|Sapphire|Refining Stone|Balaur Horn|Balaur Scale'
 }
 
 # --- Servers -----------------------------------------------------------------------------
@@ -151,7 +158,9 @@ $prevFile = Join-Path $outDir 'items.json'
 if (Test-Path $prevFile) { try { $prevData = Get-Content -Raw -Encoding UTF8 $prevFile | ConvertFrom-Json } catch { $prevData = $null } }
 $othersAt = if ($prevData -and $prevData.meta) { ConvertTo-Utc $prevData.meta.others_at } else { $null }
 $now = (Get-Date).ToUniversalTime()
-$doFull = $Full -or -not $othersAt -or ($now - $othersAt).TotalMinutes -ge 350
+# When some servers failed in the last full run, try them again after an hour instead of six.
+$othersWait = if ($prevData -and $prevData.meta.others_partial) { 60 } else { 350 }
+$doFull = $Full -or -not $othersAt -or ($now - $othersAt).TotalMinutes -ge $othersWait
 
 if (-not $doFull) {
     $probe = Get-Api "items?section=materials&server=$HomeServer&offset=0&limit=1"
@@ -297,9 +306,10 @@ $rows = foreach ($k in $obs.Keys) {
 
     # A 3-day move counts only when it is at least 10 points beyond the other Asia servers'
     # move (a market-wide move is not a bargain). Cheap/dear also needs no opposite signal.
-    $rel = if ($null -ne $ch3 -and $null -ne $asiaCh3) { $ch3 - $asiaCh3 } else { $ch3 }
-    $dropSig = $null -ne $ch3 -and $ch3 -le -15 -and $rel -le -10
-    $jumpSig = $null -ne $ch3 -and $ch3 -ge 20 -and $rel -ge 10
+    # Without the other servers' move there is no way to tell, so neither signal is raised.
+    $rel = if ($null -ne $ch3 -and $null -ne $asiaCh3) { $ch3 - $asiaCh3 } else { $null }
+    $dropSig = $null -ne $rel -and $ch3 -le -15 -and $rel -le -10
+    $jumpSig = $null -ne $rel -and $ch3 -ge 20 -and $rel -ge 10
     $asLowSig = $null -ne $vsAsia -and $vsAsia -le -20; $asHighSig = $null -ne $vsAsia -and $vsAsia -ge 25
     $cheap = ($dropSig -or $asLowSig) -and -not ($jumpSig -or $asHighSig)
     $dear  = ($jumpSig -or $asHighSig) -and -not ($dropSig -or $asLowSig)
@@ -309,7 +319,10 @@ $rows = foreach ($k in $obs.Keys) {
     $rise  = $null -ne $ch3 -and $ch3 -le -10
     $fall  = $null -ne $ch3 -and $ch3 -ge 10
 
+    # With one or two listings a single seller sets the price, so no call is made.
+    $thin = $listings -lt 3
     $verdict = if (-not $price) { '出品なし' }
+               elseif ($thin) { '様子見' }
                elseif ($cheap -and -not $fall) { '買い時' }
                elseif ($dear -and -not $rise) { '売り時' }
                elseif ($rise) { '上がりそう' }
@@ -321,7 +334,7 @@ $rows = foreach ($k in $obs.Keys) {
     if ($dropSig -or $jumpSig) { $why += ('3日で{0}(他サーバーは{1})' -f (& $sign $ch3), $(if ($null -ne $asiaCh3) { & $sign $asiaCh3 } else { '不明' })) }
     if ($null -ne $vsAsia -and [math]::Abs($vsAsia) -ge 20) { $why += ('他サーバーより{0}%{1}' -f [math]::Round([math]::Abs($vsAsia)), $(if ($vsAsia -lt 0) { '安い' } else { '高い' })) }
     if (($rise -or $fall) -and -not ($dropSig -or $jumpSig)) { $why += ('3日で{0}(戻りやすい)' -f (& $sign $ch3)) }
-    if ($price -and $listings -lt 3) { $why += '出品が少なく参考程度' }
+    if ($price -and $thin) { $why += '出品が少なく参考程度' }
 
     # Outlook for the next few days: Ariel's own 3-day move tends to reverse. Checked on
     # 2026-11-04 against 1,124 logged pairs: own 3-day move correlated -0.46 with the next
@@ -332,13 +345,9 @@ $rows = foreach ($k in $obs.Keys) {
     $terms = @()
     if ($null -ne $ch3) { $terms += , @((& $cap (-0.6 * $ch3)), ('3日で{0}(戻りやすい)' -f (& $sign $ch3))) }
     $score = 0.0; foreach ($tm in $terms) { $score += $tm[0] }
-    $fcShort = if (-not $price -or -not $terms) { '' } elseif ($score -ge 4) { '上がる' } elseif ($score -le -4) { '下がる' } else { '横ばい' }
+    # Small moves get no outlook: "flat" was right only 19% of the time (2026-12-20), so it was dropped.
+    $fcShort = if (-not $price -or -not $terms -or $thin) { '' } elseif ($score -ge 4) { '上がる' } elseif ($score -le -4) { '下がる' } else { '' }
     $fcShortWhy = (@($terms | Where-Object { [math]::Abs($_[0]) -ge 3 } | Sort-Object { -[math]::Abs($_[0]) } | ForEach-Object { $_[1] })) -join ' / '
-
-    # Outlook for about a month: what the Korean server did at the same stage.
-    $kr = $krForecast | Where-Object { $_.match -and $o.en -match $_.match } | Select-Object -First 1
-    if (-not $kr) { $kr = $krForecast | Where-Object { -not $_.match } | Select-Object -First 1 }
-    $fcMid = switch ($kr.trend) { 'down' { '下がる' } 'up' { '上がる' } default { '横ばい' } }
 
     [pscustomobject][ordered]@{
         key = $k; name = $ja; name_en = $o.en
@@ -359,7 +368,6 @@ $rows = foreach ($k in $obs.Keys) {
         vs_wk = $vsWk; vs_asia = $vsAsia; vs_early = $vsEarly; vs_global = $vsGlobal
         verdict = $verdict; reason = ($why -join ' / ')
         fc_short = $fcShort; fc_score = [math]::Round($score, 1); fc_short_why = $fcShortWhy
-        fc_mid = $(if ($price) { $fcMid } else { '' }); fc_mid_item = $kr.item
         spark = $(if ($pts) { ($pts | Where-Object { $_.t -ge $since3d } | ForEach-Object { [long]$_.p }) -join ',' } else { '' })
         captured_at = $capturedAt
     }
@@ -371,21 +379,23 @@ $rows = @($rows | Sort-Object { $_.section }, { $_.kind }, { $_.tier }, { $_.nam
 # (early-access 3-day move, gap to the other Asia servers, Asia-wide 3-day move, Ariel's own
 # 3-day move; only the last one is in the score now, the others are kept to re-check); 9 days are
 # kept. Each entry is then compared with the entry about 72 hours later: "up" is right when
-# the price rose 3% or more, "down" when it fell 3% or more, "flat" when it moved less.
+# the price rose 3% or more, "down" when it fell 3% or more. Items without an outlook are logged
+# too: the share of all items that rose / fell is the baseline the outlook has to beat.
 $logFile = Join-Path $outDir 'forecast_log.json'
 $log = @()
 if (Test-Path $logFile) { try { $log = @((Get-Content -Raw -Encoding UTF8 $logFile | ConvertFrom-Json).entries) } catch { $log = @() } }
 $capUtc = ConvertTo-Utc $capturedAt
 # An empty answer (maintenance, API trouble) must not overwrite the data or wipe the forecast log.
 if (-not $capUtc -or @($rows).Count -eq 0) { throw "empty data from the API (captured_at: $capturedAt, rows: $(@($rows).Count)); nothing written" }
-if ($doFull -and $capUtc) {
+$lastLog = if ($log) { ConvertTo-Utc $log[-1].at } else { $null }
+if ($doFull -and (-not $lastLog -or ($capUtc - $lastLog).TotalMinutes -ge 300)) {
     $snap = [ordered]@{}
-    foreach ($r in $rows) { if ($r.price -and $r.fc_short) { $snap[[string]$r.key] = @($r.price, $r.fc_score, $r.early_ch3, $r.vs_asia, $r.asia_ch3, $r.ch3) } }
+    foreach ($r in $rows) { if ($r.price -and $null -ne $r.ch3 -and $r.listings -ge 3) { $snap[[string]$r.key] = @($r.price, $r.fc_score, $r.early_ch3, $r.vs_asia, $r.asia_ch3, $r.ch3) } }
     $log += [pscustomobject]@{ at = $capUtc.ToString('o'); p = [pscustomobject]$snap }
 }
 $log = @($log | Where-Object { $capUtc -and ($capUtc - (ConvertTo-Utc $_.at)).TotalDays -le 9 })
 
-$check = [ordered]@{ up_n = 0; up_hit = 0; down_n = 0; down_hit = 0; flat_n = 0; flat_hit = 0; pairs = 0 }
+$check = [ordered]@{ up_n = 0; up_hit = 0; down_n = 0; down_hit = 0; all_n = 0; all_up = 0; all_down = 0; pairs = 0 }
 foreach ($e in $log) {
     $t0 = ConvertTo-Utc $e.at
     $later = $log | Where-Object { $h = ((ConvertTo-Utc $_.at) - $t0).TotalHours; $h -ge 66 -and $h -le 78 } |
@@ -398,10 +408,10 @@ foreach ($e in $log) {
         $move = ($now3[0] - $then[0]) / $then[0] * 100
         # Entries with 6 values use the 2026-11-04 rule (threshold 4); older ones were made with 8.
         $th = if ($then.Count -gt 5) { 4 } else { 8 }
-        $side = if ($then[1] -ge $th) { 'up' } elseif ($then[1] -le -$th) { 'down' } else { 'flat' }
-        $check["${side}_n"]++
-        $hit = switch ($side) { 'up' { $move -ge 3 } 'down' { $move -le -3 } default { [math]::Abs($move) -lt 3 } }
-        if ($hit) { $check["${side}_hit"]++ }
+        $check.all_n++
+        if ($move -ge 3) { $check.all_up++ } elseif ($move -le -3) { $check.all_down++ }
+        if ($then[1] -ge $th) { $check.up_n++; if ($move -ge 3) { $check.up_hit++ } }
+        elseif ($then[1] -le -$th) { $check.down_n++; if ($move -le -3) { $check.down_hit++ } }
     }
 }
 
@@ -482,6 +492,7 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 $meta = [ordered]@{
     captured_at = $capturedAt; home = $HomeServer
     others_at = $(if ($doFull) { $now.ToString('o') } else { (ConvertTo-Utc $prevData.meta.others_at).ToString('o') })
+    others_partial = $(if ($doFull) { @($skipped | Where-Object { $_ -notlike 'craft/*' }).Count -gt 0 } else { [bool]$prevData.meta.others_partial })
     asia_servers = $groupCount.asia; early_servers = $groupCount.early; global_servers = $groupCount.global
     forecast_check = $check
 }

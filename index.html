@@ -11,7 +11,7 @@
 :root {
   --bg: #0f131b; --panel: #171c27; --panel2: #1e2432; --fg: #e9ecf3; --muted: #97a0b5; --line: #2a3142;
   --accent: #7fa2ff;
-  --r-common: #eef0f5; --r-rare: #5fd38a; --r-legend: #5aa9ff; --r-unique: #f0b84a;
+  --r-common: #eef0f5; --r-rare: #5fd38a; --r-legend: #5aa9ff; --r-unique: #f0b84a; --r-hero: #ff8f6b;
   --buy: #5fd38a; --buy-bg: #173326; --sell: #ffa26b; --sell-bg: #3a2519;
   --up: #ff8a95; --up-bg: #3a1d22; --down: #b3b8ff; --down-bg: #252845; --wait-bg: #252b39;
   --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, sans-serif;
@@ -38,7 +38,7 @@ section > header { display: grid; gap: 2px; margin-bottom: 12px; }
 section > header p { margin: 0; color: var(--muted); font-size: .85rem; }
 
 /* Rarity name colors */
-.r-一般 { color: var(--r-common); } .r-希少 { color: var(--r-rare); } .r-伝承 { color: var(--r-legend); } .r-唯一 { color: var(--r-unique); }
+.r-一般 { color: var(--r-common); } .r-希少 { color: var(--r-rare); } .r-伝承 { color: var(--r-legend); } .r-唯一 { color: var(--r-unique); } .r-英雄 { color: var(--r-hero); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; align-items: center; }
 .legend b { font-weight: 600; }
 .legend span::before { content: "■ "; }
@@ -148,15 +148,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .item .c3::before, .item .o3::before, .item .va::before { color: var(--muted); font-family: var(--font); font-size: .74rem; }
   .bar { grid-template-columns: minmax(0, 8rem) 1fr auto; }
 }
-.fc { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
-.fc article { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; gap: 6px; }
-.fc .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.fc h3 { margin: 0; font-size: .98rem; }
-.fc .conf { font-size: .74rem; color: var(--muted); white-space: nowrap; }
-.fc .kr-was { margin: 0; font-size: .84rem; color: var(--muted); }
-.fc .kr-was b { color: var(--fg); font-weight: 600; }
-.fc .next { margin: 0; font-size: .9rem; color: var(--accent); }
-.fc small { color: var(--muted); font-size: .72rem; }
 .detail .fcline { margin: 0; font-size: .84rem; border-left: 3px solid var(--accent); padding-left: 10px; }
 .kr { display: grid; gap: 10px; }
 .kr article { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; gap: 4px; }
@@ -198,11 +189,11 @@ footer a, .notes a { color: var(--accent); }
       <li>名前の色はレアリティ。行を押すと、詳しい数字が開きます</li>
       <li>名前の前の <b>☆</b> を押すと、一番上の「気になる品」に並びます(この端末のブラウザにだけ保存されます)</li>
     </ul>
-    <div class="legend"><b>レアリティ</b><span class="r-一般">一般</span><span class="r-希少">希少</span><span class="r-伝承">伝承</span><span class="r-唯一">唯一</span></div>
+    <div class="legend"><b>レアリティ</b><span class="r-一般">一般</span><span class="r-希少">希少</span><span class="r-伝承">伝承</span><span class="r-唯一">唯一</span><span class="r-英雄">英雄</span></div>
   </details>
 
   <nav class="jump" aria-label="このページの中">
-    <a href="#s-watch">★ 気になる品</a><a href="#s-answer">今日の結論</a><a href="#s-craft">作るか買うか</a><a href="#s-fc">今後の予想</a><a href="#s-list">品目ごとの相場</a>
+    <a href="#s-watch">★ 気になる品</a><a href="#s-answer">今日の結論</a><a href="#s-craft">作るか買うか</a><a href="#s-fc">数日の予想</a><a href="#s-list">品目ごとの相場</a>
   </nav>
 
   <section id="s-watch" aria-labelledby="h-watch">
@@ -214,7 +205,7 @@ footer a, .notes a { color: var(--accent); }
   </section>
 
   <section id="s-answer" aria-labelledby="h-answer">
-    <header><h2 id="h-answer">今日の結論</h2><p>ロングソード・ガーダー・リング・ネックレスと、その素材から選んでいます(出品が3件以上ある物だけ)</p></header>
+    <header><h2 id="h-answer">今日の結論</h2><p>ロングソード・ガーダー・リング・ネックレスと、その素材から選んでいます(出品が5件以上・1万ギーナ以上の物だけ)</p></header>
     <div class="board">
       <div class="col buy"><h3>今買う</h3><p>3日でアリエルだけ下がった・他サーバーより安い</p><div id="pick-buy"></div></div>
       <div class="col sell"><h3>今売る</h3><p>3日でアリエルだけ上がった・他サーバーより高い</p><div id="pick-sell"></div></div>
@@ -224,24 +215,21 @@ footer a, .notes a { color: var(--accent); }
 
   <section id="s-craft" aria-labelledby="h-craft">
     <header><h2 id="h-craft">装備は作るか買うか</h2>
-      <p>光る装備が出る確率は25%として、各段階を4回作って光る物を1つ作り、次の段階に進む計算です。製作の失敗と、外れた3個の売値は入れていません。</p></header>
+      <p>光る装備が出る確率は25%として、各段階を4回作って光る物を1つ作り、次の段階に進む計算です。製作の失敗と、外れた3個の売値は入れていません。<b>シーズン2の英雄の製作は、データの元にまだレシピがないので載せていません</b>。</p></header>
     <div class="crafts" id="crafts"></div>
   </section>
 
   <section id="s-fc" aria-labelledby="h-fc">
-    <header><h2 id="h-fc">今後の予想</h2>
-      <p>数日の予想はデータから毎時自動で作っています。1か月の予想は、韓国版で同じ時期に実際にあった動きです。どちらも当たる保証はありません。判断の材料のひとつにしてください。</p></header>
-    <p class="fc-sub">数日の予想(自分が作る物)</p>
+    <header><h2 id="h-fc">数日の予想</h2>
+      <p>3日で大きく動いた物は戻りやすい、という考え方だけの予想です。データが新しくなるたび(数時間おき)に作り直します。<b>当たるのは5〜6割</b>なので、これだけで売り買いを決めないでください。</p></header>
+    <p class="fc-sub">製作する物とその素材</p>
     <p class="note" id="fc-check" style="margin:-4px 0 10px"></p>
     <div class="fc-now">
-      <div class="col up"><h3>上がりそう</h3><p>3日で大きく下がった(戻りやすい)</p><div id="fc-up"></div></div>
-      <div class="col dn"><h3>下がりそう</h3><p>3日で大きく上がった(戻りやすい)</p><div id="fc-down"></div></div>
+      <div class="col up"><h3>上がりそう</h3><p>3日で7%以上下がった(戻りやすい)</p><div id="fc-up"></div></div>
+      <div class="col dn"><h3>下がりそう</h3><p>3日で7%以上上がった(戻りやすい)</p><div id="fc-down"></div></div>
     </div>
     <p class="fc-sub">精錬石の予想</p>
     <div class="fc-stone" id="fc-stone"></div>
-    <p class="fc-sub">1か月の予想(韓国版で同じ時期に起きたこと)</p>
-    <p class="note" style="margin:-4px 0 10px">韓国版はグローバル版より約11か月先を進んでいます。キナの価値がちがうので、値段の数字ではなく「いつ頃、上がったか下がったか」を参考にしてください。</p>
-    <div class="fc" id="forecast"></div>
   </section>
 
   <section id="s-list" aria-labelledby="h-list">
@@ -277,22 +265,21 @@ footer a, .notes a { color: var(--accent); }
 
     <div id="pane-help" class="notes" hidden>
       <ul>
-        <li>値段は取引所の最安の出品価格(実際に売れた値段ではない)。<a href="https://aion2.exchange/" target="_blank" rel="noopener">Aion2Market</a> から自動で取得。アリエルは新しいデータが出るたび(1時間ごと。GitHub の都合で数時間あくことがある)、他のサーバーは6時間ごと</li>
+        <li>値段は取引所の最安の出品価格(実際に売れた値段ではない)。<a href="https://aion2.exchange/" target="_blank" rel="noopener">Aion2Market</a> から自動で取得。元のデータは1時間ごとに出るが、GitHub の都合で、このページの更新は<b>3〜6時間おき</b>になることが多い。他のサーバーは6時間ごと</li>
         <li><b>自鯖 3日</b>: アリエルの今の値段と3日前の値段の差。<b>他鯖 3日</b>: アジアの他の6サーバーそれぞれの3日の差の、真ん中の値(6時間ごとに取り直す)</li>
         <li><b>他サーバーより</b>: アジアの他のサーバー(先行サーバーを除く6つ)の値段の真ん中との差。マイナスはアリエルのほうが安い</li>
-        <li><b>買い時</b>: 3日で15%以上下がり、しかも他鯖の3日より10ポイント以上大きく下がった物(全サーバーで下がっている物は相場全体の下落なので除く)。または他サーバーより20%以上安い物。もう一方で高い物は除く</li>
+        <li><b>買い時</b>: 3日で15%以上下がり、しかも他鯖の3日より10ポイント以上大きく下がった物(全サーバーで下がっている物は相場全体の下落なので除く。他鯖の動きが分からない物も出さない)。または他サーバーより20%以上安い物。もう一方で高い物は除く</li>
         <li><b>売り時</b>: 3日で20%以上上がり、他鯖の3日より10ポイント以上大きく上がった物。または他サーバーより25%以上高い物</li>
         <li><b>上がりそう / 下がりそう</b>(11/4 に変更): アリエルで3日に10%以上下がった物 / 上がった物。大きく動いた物は戻りやすいため(数日の予想と同じ考え方)。前は先行サーバーの動きを追っていたが、記録で確かめると逆に動くことが多かった</li>
-        <li><b>数日の予想</b>(11/4 に変更): アリエルの3日の動き × −0.6。3日で大きく上がった物は下がり、下がった物は戻りやすいため。+4以上で「上がる」、−4以下で「下がる」(3日で約7%以上動いた物)。±30まで。10/26〜11/4 の記録で確かめると、前の式(先行サーバー・他サーバーとの差・アジア全体を足す)は当たり27%、この式は59%だった。記録が10日分と短いので、当たり外れは引き続き見る</li>
-        <li><b>1か月の予想</b>: 韓国版で同じ時期に実際に起きた動き。当てはまる物がなければ、キナの価値が下がっていく流れから「下がる」</li>
+        <li><b>数日の予想</b>: アリエルの3日の動き × −0.6。3日で約7%以上動いた物だけに「上がる」「下がる」を付ける。当たりの割合は「数日の予想」の所に、全部の品で実際に上がった・下がった割合(何も考えずに答えたときの当たり)と並べて出している。12/20 に、ほとんど当たらなかった「横ばい」と、シーズン1の開幕のころに作った「1か月の予想」をやめた</li>
         <li>北米・欧州・南米のサーバーは通貨の価値が違うので、行を開いたときの参考値</li>
-        <li>レアリティは名前の段階から付けています(職人の・職人の光る=希少、達人の=伝承、達人の光る・真龍王=唯一)。素材は「高純度=希少、純粋=伝承、煌めく=唯一」と推定</li>
-        <li>出品が3件未満の物は、1人の出品で値段が大きく変わるので「今日の結論」には出しません</li>
+        <li>レアリティは名前の段階から付けています(職人の・職人の光る=希少、達人の=伝承、達人の光る・真龍王=唯一)。素材はゲームデータの等級に合わせている(怒りの無故・暴走した恐怖の思念=英雄)</li>
+        <li>出品が3件未満の物は、1人の出品で値段が大きく変わるので判断と予想を付けません(「様子見」)。「今日の結論」には5件以上の物だけを出します</li>
       </ul>
     </div>
   </section>
 
-  <footer>データ: Aion2Market ・ アリエルは1時間ごと、他サーバーは6時間ごとに自動更新 ・ 名前は日本語版のゲームデータ(questlog.gg・GameWith)で確認</footer>
+  <footer>データ: Aion2Market ・ アリエルは3〜6時間おき、他サーバーは6時間以上おきに自動更新 ・ 名前は日本語版のゲームデータ(questlog.gg・GameWith)で確認</footer>
 </main>
 
 <script>
@@ -312,9 +299,8 @@ footer a, .notes a { color: var(--accent); }
   const name = (r, tag) => { const e = el(tag || 'span', 'nm r-' + (r.rarity || '一般'), r.name); return e; };
   const ORDER = { '買い時': 0, '売り時': 1, '上がりそう': 2, '下がりそう': 3, '様子見': 4, '出品なし': 5 };
   const KIND = { '製作武器': '武器', '製作装飾品': '装飾品', '素材': '素材' };
-  // Today's answer: own items with real listings; equipment worth 100k or more, materials 10k or more (refining stones always).
-  const solid = (r) => r.mine && isNum(r.price) && r.listings >= 3 &&
-    (r.section === '素材' ? r.price >= 1e4 || /Refining Stone/.test(r.name_en) : r.price >= 1e5);
+  // Today's answer: own items with enough listings; equipment worth 100k or more, materials 10k or more.
+  const solid = (r) => r.mine && isNum(r.price) && r.listings >= 5 && r.price >= (r.section === '素材' ? 1e4 : 1e5);
 
   function timeText(iso) {
     const d = new Date(iso); if (isNaN(d)) return ['データの時刻が分かりません', 0];
@@ -322,11 +308,11 @@ footer a, .notes a { color: var(--accent); }
     const h = Math.max(0, Math.round((Date.now() - d) / 3600e3));
     return [`データの時刻: ${j.getUTCMonth() + 1}/${j.getUTCDate()} ${p(j.getUTCHours())}:${p(j.getUTCMinutes())}(日本時間、${h < 1 ? '1時間以内' : h + '時間前'})`, h];
   }
-  // Updates normally land every hour; flag the page when they have stalled.
+  // GitHub starts the update every 3-6 hours in practice; flag the page when it takes longer.
   function showTime(iso) {
     const [text, h] = timeText(iso), box = $('#time');
     box.replaceChildren(text);
-    if (h >= 4) box.append(' ', el('span', 'stale', '更新が遅れています。値段が今と違うかもしれません'));
+    if (h >= 8) box.append(' ', el('span', 'stale', '更新が遅れています。値段が今と違うかもしれません'));
   }
 
   function spark(s, W = 84, H = 24) {
@@ -408,7 +394,7 @@ footer a, .notes a { color: var(--accent); }
       card.append(top);
       if (isNum(c.price) && isNum(c.cost)) {
         const diff = Math.abs(c.price - c.cost);
-        card.append(el('div', 'say', c.price <= c.cost ? `取引所で買えば、作るより ${gina(diff)} 安い` : `作れば、取引所より ${gina(diff)} 安い`));
+        card.append(el('div', 'say', (c.price <= c.cost ? `取引所で買えば、作るより ${gina(diff)} 安い` : `作れば、取引所より ${gina(diff)} 安い`) + (c.listings < 5 ? `(出品${c.listings}件だけなので参考程度)` : '')));
       }
       const options = [{ label: '取引所で買う', cost: c.price, sub: `出品${c.listings}件` }, ...c.routes.map((r) => ({ label: r.label, cost: r.cost, sub: r.buy_item ? `${r.buy_item} ${r.buy_qty}個を買う` : '素材から全部' }))].filter((o) => isNum(o.cost));
       const max = Math.max(...options.map((o) => o.cost)), min = Math.min(...options.map((o) => o.cost));
@@ -440,10 +426,7 @@ footer a, .notes a { color: var(--accent); }
     }
   }
 
-  let FORECAST = [];
-  const forecastFor = (r) => FORECAST.find((f) => f.match && new RegExp(f.match).test(r.name_en));
-
-  const ARROW = { '上がる': '↑', '下がる': '↓', '横ばい': '→' };
+  const ARROW = { '上がる': '↑', '下がる': '↓' };
   function drawShortForecast(items) {
     const mine = items.filter(solid);
     const list = (box, rows, empty) => {
@@ -467,21 +450,8 @@ footer a, .notes a { color: var(--accent); }
       const r = items.find((x) => x.name_en === en); if (!r) continue;
       const a = el('article'), top = el('div', 'top');
       top.append(name(r, 'b'), el('span', 'num', gina(r.price)));
-      const f = forecastFor(r);
       a.append(top, moves(r),
-        el('p', '', `数日: ${ARROW[r.fc_short] || '-'} ${r.fc_short || 'データ不足'}` + (r.fc_short_why ? `(${r.fc_short_why})` : '')),
-        el('p', 'muted', `1か月: ${ARROW[r.fc_mid] || '-'} ${r.fc_mid || '-'}` + (f ? `(韓国では${f.when}に: ${f.korea})` : '(キナの価値が下がっていく流れ)')));
-      box.append(a);
-    }
-  }
-
-  function drawForecast() {
-    const box = $('#forecast'); box.replaceChildren();
-    for (const f of FORECAST) {
-      const a = el('article'), top = el('div', 'top');
-      top.append(el('h3', '', f.item), el('span', 'conf', '正確度: ' + f.confidence));
-      const was = el('p', 'kr-was'); was.append(el('b', '', `韓国(${f.when}): `), document.createTextNode(f.korea));
-      a.append(top, was, el('p', 'next', '→ 予想: ' + f.forecast), el('small', '', '出典: ' + f.source));
+        el('p', '', r.fc_short ? `数日: ${ARROW[r.fc_short]} ${r.fc_short}(${r.fc_short_why})` : '数日: はっきりした動きなし'));
       box.append(a);
     }
   }
@@ -490,8 +460,6 @@ footer a, .notes a { color: var(--accent); }
     const d = el('div', 'detail');
     if (r.reason) d.append(el('p', 'note', r.reason));
     if (r.fc_short) d.append(el('p', 'fcline', `数日の予想: ${ARROW[r.fc_short]} ${r.fc_short}` + (r.fc_short_why ? `(${r.fc_short_why})` : '')));
-    const f = forecastFor(r);
-    if (r.fc_mid) d.append(el('p', 'fcline', `1か月の予想: ${ARROW[r.fc_mid]} ${r.fc_mid}` + (f ? `(韓国では${f.when}に: ${f.korea})` : '(キナの価値が下がっていく流れ)')));
     const g = el('dl', 'grid');
     const add = (k, v, cls) => { const w = el('div'); w.append(el('dt', '', k), el('dd', 'num ' + (cls || ''), v)); g.append(w); };
     add('出品数', isNum(r.listings) ? r.listings + '件' : '—');
@@ -535,7 +503,7 @@ footer a, .notes a { color: var(--accent); }
     const nm = name(r); nm.prepend(starButton(r));
     nm.append(el('small', '', (showSection ? r.section + ' ・ ' : '') + r.kind + (r.listings ? ` ・ 出品${r.listings}件` : ' ・ 出品なし')));
     const pc = el('span', 'pc'); pc.append(el('span', 'pill ' + r.verdict, r.verdict));
-    if (r.fc_short) pc.append(el('small', '', `数日${ARROW[r.fc_short]} 1か月${ARROW[r.fc_mid] || '-'}`));
+    if (r.fc_short) pc.append(el('small', '', `数日${ARROW[r.fc_short]}`));
     const sp = el('span', 'sp'); sp.append(spark(r.spark));
     s.append(nm, el('span', 'r num p', gina(r.price)), el('span', 'r num c3 ' + tone(r.ch3), pct(r.ch3)), el('span', 'r num o3 ' + tone(r.asia_ch3), pct(r.asia_ch3)), el('span', 'r num va ' + tone(r.vs_asia), pct(r.vs_asia)), sp, pc);
     det.append(s);
@@ -598,16 +566,15 @@ footer a, .notes a { color: var(--accent); }
     const box = $('#fc-check');
     if (!c || !c.pairs) { box.textContent = '予想の当たり外れ: 記録を始めたところです。3日後から数え始めます'; return; }
     const rate = (hit, n) => (n ? `${hit}/${n}回(${Math.round((hit / n) * 100)}%)` : 'まだなし');
-    const hit = c.up_hit + c.down_hit + c.flat_hit, n = c.up_n + c.down_n + c.flat_n;
-    box.textContent = `これまでの当たり ${rate(hit, n)}(3日後の値段で判定。±3%が境目): 上がる ${rate(c.up_hit, c.up_n)} ・ 下がる ${rate(c.down_hit, c.down_n)} ・ 横ばい ${rate(c.flat_hit, c.flat_n)}`;
+    const base = (n) => (c.all_n ? `。全部の品では ${Math.round((n / c.all_n) * 100)}%` : '');
+    box.textContent = `これまでの当たり(3日後に3%以上動いたか): 「上がる」${rate(c.up_hit, c.up_n)}${base(c.all_up)} ・ 「下がる」${rate(c.down_hit, c.down_n)}${base(c.all_down)}`;
   }
 
   const load = (f) => fetch('data/' + f + '?t=' + Date.now()).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
   Promise.all([load('items.json'), load('crafts.json'), load('korea_taiwan.json')]).then(([it, cr, kr]) => {
     ITEMS = it.rows;
     showTime((it.meta && it.meta.captured_at) || (ITEMS[0] && ITEMS[0].captured_at));
-    FORECAST = kr.forecast || [];
-    drawWatch(); drawBoard(ITEMS); drawCrafts(cr.rows); drawShortForecast(ITEMS); drawCheck(it.meta && it.meta.forecast_check); drawStones(ITEMS); drawForecast(); drawKorea(kr.rows);
+    drawWatch(); drawBoard(ITEMS); drawCrafts(cr.rows); drawShortForecast(ITEMS); drawCheck(it.meta && it.meta.forecast_check); drawStones(ITEMS); drawKorea(kr.rows);
     let saved = null; try { saved = localStorage.getItem('tab'); } catch (e) {}
     show(saved && document.querySelector(`.tab[data-tab="${saved}"]`) ? saved : '製作武器');
   }).catch((e) => { $('#time').textContent = 'データを読み込めませんでした(' + e.message + ')。少し待って再読み込みしてください'; });

@@ -134,7 +134,7 @@ mark { background: var(--mark); color: #fff; border-radius: 2px; padding: 0 1px;
 </div>
 <button class="totop" type="button" hidden>↑ 上へ</button>
 
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
 <script>
 const GUIDE = /*__GUIDE_DATA__*/{"built":"","docs":[]};
 const DOCS = GUIDE.docs;
@@ -156,6 +156,18 @@ function docForPath(p) {
 }
 
 function esc(s) { return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// Markdown's rule for ** needs a space or punctuation around it, so bold text next to Japanese
+// characters (e.g. **「天秤」**の) stayed as literal asterisks. This reads every **...** pair as bold.
+if (window.marked) marked.use({ extensions: [{
+  name: 'boldJa', level: 'inline',
+  start: s => s.indexOf('**'),
+  tokenizer(src) {
+    const m = /^\*\*(?=[^\s*])((?:[^*]|\*(?!\*))*?[^\s*])\*\*/.exec(src);
+    return m ? { type: 'boldJa', raw: m[0], tokens: this.lexer.inlineTokens(m[1]) } : undefined;
+  },
+  renderer(t) { return '<strong>' + this.parser.parseInline(t.tokens) + '</strong>'; }
+}] });
 
 function render(md) {
   if (window.marked) return marked.parse(md, { gfm: true });
