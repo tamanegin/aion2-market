@@ -23,15 +23,22 @@ a { color: var(--accent); }
 .site { display: flex; gap: 6px; margin-bottom: 14px; }
 .site a { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; font-size: .9rem; }
 .site a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #0f131b; font-weight: 700; }
-h1.title { margin: 0; font-size: 1.6rem; letter-spacing: .03em; }
+.title { font-weight: 700; line-height: 1.4; margin: 0; font-size: 1.6rem; letter-spacing: .03em; }
 .lead { margin: 4px 0 14px; color: var(--muted); font-size: .9rem; }
 
 /* Sticky bar: tabs + search */
-.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0 10px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
-.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
-.tabs button { flex: none; font: inherit; font-size: .9rem; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-.tabs button[aria-selected="true"] { background: var(--panel2); border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.search { display: flex; gap: 8px; align-items: center; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 4px 0 8px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+/* Two rows: categories, then the pages of the open category */
+.bar:has(.tabs[hidden]) { border-bottom: 0; padding-bottom: 0; }
+.groups { display: flex; border-bottom: 1px solid var(--line); }
+.groups button { flex: 1 1 0; font: inherit; font-size: .9rem; line-height: 1.4; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 2px; cursor: pointer; white-space: nowrap; }
+.groups button[aria-current="true"] { color: var(--fg); border-bottom-color: var(--gold); font-weight: 700; }
+.tabs { position: relative; display: flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 700px) { .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-right: 16px; } }
+.tabs button { flex: none; font: inherit; font-size: .85rem; line-height: 1.5; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 11px; cursor: pointer; }
+.tabs button[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #0f131b; font-weight: 700; }
+.groups button:focus-visible, .tabs button:focus-visible, .tile:focus-visible, .jump a:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.search { margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
 .fs { display: flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .fs button { font: inherit; font-size: .8rem; color: var(--muted); background: var(--panel); border: 0; padding: 8px 10px; cursor: pointer; }
 .fs button[aria-pressed="true"] { background: var(--panel2); color: var(--accent); font-weight: 700; }
@@ -45,12 +52,13 @@ h1.title { margin: 0; font-size: 1.6rem; letter-spacing: .03em; }
 .tocbox > summary { cursor: pointer; padding: 8px 12px; font-size: .85rem; font-weight: 700; color: var(--muted); }
 .toc { display: grid; padding: 0 6px 8px; }
 .toc a { display: block; font-size: .82rem; line-height: 1.45; text-decoration: none; color: var(--muted); padding: 4px 8px; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; }
-.toc a.sub { padding-left: 20px; font-size: .76rem; }
+.toc a.sub { padding-left: 24px; font-size: .76rem; }
+.toc a.late { opacity: .7; }
 .toc a:hover { color: var(--fg); background: var(--panel2); }
 .toc a.here { color: var(--accent); border-left-color: var(--accent); background: var(--panel2); font-weight: 600; }
 @media (min-width: 980px) {
   .layout { grid-template-columns: 250px minmax(0, 1fr); }
-  .side { position: sticky; top: 112px; align-self: start; max-height: calc(100vh - 124px); overflow-y: auto; scrollbar-width: thin; }
+  .side { position: sticky; top: calc(var(--barh, 150px) + 8px); align-self: start; max-height: calc(100vh - var(--barh, 150px) - 20px); overflow-y: auto; scrollbar-width: thin; }
   .tocbox > summary { pointer-events: none; list-style: none; }
 }
 
@@ -58,17 +66,47 @@ h1.title { margin: 0; font-size: 1.6rem; letter-spacing: .03em; }
 .newnav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 0; font-size: .85rem; color: var(--muted); }
 .newnav button { font: inherit; font-size: .8rem; color: var(--gold); background: var(--gold-bg); border: 1px solid var(--gold); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
 
-/* Sources and other long reference sections start folded */
+/* Sources, name tables and old records start folded */
 details.fold { margin: 8px 0 12px; }
-details.fold > summary { cursor: pointer; color: var(--accent); font-size: .88rem; }
+details.fold > summary { cursor: pointer; color: var(--accent); font-size: .88rem; padding: 6px 0; }
+details.fold.old { border: 1px dashed var(--line); border-radius: 8px; padding: 2px 14px; }
+details.fold.old > summary { color: var(--muted); }
+
+/* Page head: where am I, how fresh is it, jump list */
+.crumb { font-size: .8rem; color: var(--muted); margin-top: 14px; }
+.stamp { display: inline-block; font-size: .8rem; color: var(--gold); background: var(--gold-bg); border-radius: 4px; padding: 1px 8px; margin: 0 0 6px; }
+.jump { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; padding: 10px 12px; }
+.jump b { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+.jump div { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.jump a { display: flex; align-items: center; min-height: 40px; font-size: .85rem; line-height: 1.35; text-decoration: none; background: var(--panel2); border-radius: 6px; padding: 5px 10px; }
+.jump a.late { color: var(--muted); }
+@media (min-width: 980px) { .jump { display: none; } }
+@media (max-width: 979px) { .side { display: none; } }
+
+/* Tiles: the menu on the front page and at the foot of every page */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0 18px; }
+.tile { display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--fg); text-decoration: none; }
+.tile:hover { border-color: var(--accent); }
+.tile i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: var(--panel2); color: var(--gold); font-style: normal; font-weight: 700; font-size: 1.1rem; }
+.tile b { display: block; line-height: 1.4; }
+.tile span { display: block; font-size: .78rem; line-height: 1.45; color: var(--muted); }
+.tilehead { font-size: .85rem; font-weight: 700; color: var(--gold); margin: 14px 0 0; }
+@media (max-width: 520px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile { padding: 9px 10px; gap: 9px; }
+  .tile i { width: 32px; height: 32px; font-size: 1rem; }
+  .tile span { display: none; }
+  .tile b { font-size: .88rem; }
+}
+.more { margin-top: 36px; border-top: 1px solid var(--line); }
 
 /* Rendered markdown */
 .doc { margin-top: 8px; }
-.doc h1 { font-size: 1.4rem; margin: 18px 0 6px; }
-.doc h2 { font-size: 1.15rem; margin: 30px 0 10px; padding: 6px 12px; background: var(--panel); border-left: 4px solid var(--accent); border-radius: 4px; scroll-margin-top: 110px; }
+.doc h1 { font-size: 1.5rem; line-height: 1.4; margin: 2px 0 6px; }
+.doc h2 { font-size: 1.2rem; line-height: 1.45; margin: 40px 0 12px; padding: 9px 14px; background: var(--panel2); border-left: 5px solid var(--accent); border-radius: 4px; scroll-margin-top: calc(var(--barh, 150px) + 10px); }
 .doc h2.key { border-left-color: var(--gold); background: var(--gold-bg); color: var(--gold); }
-.doc h3 { font-size: 1rem; margin: 20px 0 8px; color: var(--accent); scroll-margin-top: 110px; }
-.doc h4 { margin: 14px 0 6px; scroll-margin-top: 110px; }
+.doc h3 { font-size: 1.05rem; line-height: 1.5; margin: 26px 0 8px; padding: 0 0 4px 10px; border-left: 3px solid var(--accent); border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--barh, 150px) + 10px); }
+.doc h4 { margin: 16px 0 6px; color: var(--accent); scroll-margin-top: calc(var(--barh, 150px) + 10px); }
 .doc p, .doc li { overflow-wrap: anywhere; }
 .doc ul, .doc ol { padding-left: 1.3em; }
 .doc li { margin: 2px 0; }
@@ -78,6 +116,7 @@ details.fold > summary { cursor: pointer; color: var(--accent); font-size: .88re
 .tw { overflow-x: auto; margin: 8px 0 12px; border: 1px solid var(--line); border-radius: 8px; }
 .doc table { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .doc th, .doc td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 6em; }
+@media (max-width: 520px) { .doc table { font-size: .84rem; } .doc th, .doc td { padding: 6px 8px; min-width: 5em; } }
 .doc th { background: var(--panel2); color: var(--muted); font-weight: 600; white-space: nowrap; }
 .doc tr:last-child td { border-bottom: 0; }
 .doc tbody td { background: var(--bg); }
@@ -94,6 +133,7 @@ details.fold > summary { cursor: pointer; color: var(--accent); font-size: .88re
 .hit { display: block; text-decoration: none; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
 .hit:hover { border-color: var(--accent); }
 .hit .where { font-size: .8rem; color: var(--accent); }
+.hit.old { opacity: .65; }
 .hit .snip { font-size: .88rem; overflow-wrap: anywhere; }
 mark { background: var(--mark); color: #fff; border-radius: 2px; padding: 0 1px; }
 .flash { animation: flash 1.6s ease-out; }
@@ -109,15 +149,17 @@ mark { background: var(--mark); color: #fff; border-radius: 2px; padding: 0 1px;
 <body>
 <div class="wrap">
   <nav class="site" aria-label="ページ"><a href="./">相場ボード</a><a href="guide.html" aria-current="page">攻略ブック</a></nav>
-  <h1 class="title">AION2 攻略ブック</h1>
-  <p class="lead">テンプラー(天族・アリエル鯖)目線で、海外の攻略動画とデータを日本語のゲーム内の名前でまとめたものです。<span id="built"></span></p>
+  <p class="title">AION2 攻略ブック</p>
+  <p class="lead">海外の攻略動画と上位100人のデータを、ゲーム内の日本語名でまとめています。<span id="built"></span></p>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="全部のページから探す(例: 審判、覚醒戦)" aria-label="検索">
+    <div class="fs" role="group" aria-label="文字の大きさ"><button type="button" data-fs="14px">小</button><button type="button" data-fs="16px">中</button><button type="button" data-fs="18px">大</button></div>
+  </div>
 
   <div class="bar">
-    <div class="tabs" role="tablist" aria-label="まとめ"></div>
-    <div class="search">
-      <input id="q" type="search" placeholder="全部のまとめから探す(例: 審判、怒りの思念、覚醒戦)" aria-label="検索">
-      <div class="fs" role="group" aria-label="文字の大きさ"><button type="button" data-fs="14px">小</button><button type="button" data-fs="16px">中</button><button type="button" data-fs="18px">大</button></div>
-    </div>
+    <nav class="groups" aria-label="分類"></nav>
+    <nav class="tabs" aria-label="ページ"></nav>
   </div>
 
   <div class="layout">
@@ -127,6 +169,7 @@ mark { background: var(--mark); color: #fff; border-radius: 2px; padding: 0 1px;
     <main>
       <div class="newnav" hidden><span><span class="new">日付</span> = 最近足した所(<b class="newcount"></b>か所)</span><button type="button" class="newnext">次の「新」へ ↓</button></div>
       <article class="doc"></article>
+      <nav class="more" aria-label="同じ分類のページ"></nav>
       <div class="results" hidden></div>
     </main>
   </div>
@@ -139,6 +182,7 @@ mark { background: var(--mark); color: #fff; border-radius: 2px; padding: 0 1px;
 const GUIDE = /*__GUIDE_DATA__*/{"built":"","docs":[]};
 const DOCS = GUIDE.docs;
 const $ = s => document.querySelector(s);
+const groupsEl = $('.groups'), barEl = $('.bar'), moreEl = $('.more');
 const tabsEl = $('.tabs'), docEl = $('.doc'), tocEl = $('.toc'), sideEl = $('.side'), resEl = $('.results'), qEl = $('#q');
 const newNav = $('.newnav'), wide = matchMedia('(min-width: 980px)');
 let current = null;
@@ -174,30 +218,93 @@ function render(md) {
   return '<pre style="white-space:pre-wrap">' + esc(md) + '</pre>';
 }
 
+const FOLD = /出典|名前の対応|昔の記録/;
+const shortTitle = h => h.textContent.replace(/[((].*?[))]/g, '').trim();
+
+function tile(d) {
+  return '<a class="tile" href="#' + d.id + '"><i aria-hidden="true">' + esc(d.mark) + '</i><div><b>' + esc(d.tab) + '</b><span>' + esc(d.desc) + '</span></div></a>';
+}
+const groupNames = () => [...new Set(DOCS.map(d => d.group))];
+
+// Category row plus the pages of the category that is open.
+function drawNav(d) {
+  groupsEl.innerHTML = ''; tabsEl.innerHTML = '';
+  for (const g of groupNames()) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = g;
+    b.setAttribute('aria-current', g === d.group ? 'true' : 'false');
+    b.addEventListener('click', () => go(DOCS.find(x => x.group === g).id)); groupsEl.appendChild(b);
+  }
+  const pages = DOCS.filter(x => x.group === d.group);
+  tabsEl.hidden = pages.length < 2;
+  requestAnimationFrame(() => { const on = tabsEl.querySelector('[aria-current]'); if (on) tabsEl.scrollLeft = on.offsetLeft - tabsEl.clientWidth / 2 + on.offsetWidth / 2; });
+  for (const p of pages) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = p.tab;
+    if (p.id === d.id) b.setAttribute('aria-current', 'page');
+    b.addEventListener('click', () => go(p.id)); tabsEl.appendChild(b);
+  }
+  moreEl.innerHTML = d.id === 'home' ? '' : '<p class="tilehead">' + esc(d.group) + 'のほかのページ</p><div class="tiles">' + pages.filter(p => p.id !== d.id).map(tile).join('') + '</div>';
+}
+function go(id) { if (location.hash === '#' + id) route(); else location.hash = id; }
+
+// Breadcrumb and "last updated" come from the note's first heading, e.g. "まとめ(2026-12-24 最新。…)".
+function pageHead(d) {
+  const h1 = docEl.querySelector('h1'); if (!h1) return;
+  const date = d.md.slice(0, 600).match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  h1.textContent = shortTitle(h1);
+  if (d.id === 'home') {
+    h1.hidden = true; // the site title above already says it
+    // The document list becomes the tile menu.
+    const list = [...docEl.querySelectorAll('h2')].find(h => /ページの一覧/.test(h.textContent));
+    if (list) {
+      while (list.nextElementSibling && list.nextElementSibling.tagName !== 'H2') list.nextElementSibling.remove();
+      const box = document.createElement('div');
+      box.innerHTML = groupNames().filter(g => g !== d.group).map(g => '<p class="tilehead">' + esc(g) + '</p><div class="tiles">' + DOCS.filter(x => x.group === g).map(tile).join('') + '</div>').join('');
+      list.after(box);
+    }
+  } else {
+    const c = document.createElement('div'); c.className = 'crumb'; c.textContent = 'ホーム › ' + d.group + ' › ' + d.tab; h1.before(c);
+  }
+  if (date && d.id !== 'home') { const s = document.createElement('div'); s.className = 'stamp'; s.textContent = '最終更新 ' + (+date[1]) + '年' + (+date[2]) + '月' + (+date[3]) + '日'; h1.after(s); }
+}
+
+// Phones have no side list, so chapters are offered as buttons at the top of the note.
+function jumpList(d) {
+  const first = docEl.querySelector('h2'); if (!first || d.id === 'home') return;
+  const box = document.createElement('nav'); box.className = 'jump'; box.setAttribute('aria-label', '目次');
+  box.innerHTML = '<b>目次(押すと、その章へ)</b><div>' + [...tocEl.children].filter(a => !a.classList.contains('sub')).map(a => '<a class="' + a.className + '" href="' + a.getAttribute('href') + '">' + esc(a.textContent) + '</a>').join('') + '</div>';
+  first.before(box);
+}
+
 function show(id, headingIndex) {
   const d = DOCS.find(x => x.id === id) || DOCS[0];
   current = d.id;
-  for (const b of tabsEl.children) b.setAttribute('aria-selected', b.dataset.id === d.id ? 'true' : 'false');
-  resEl.hidden = true; docEl.hidden = false; sideEl.hidden = false;
+  drawNav(d);
+  resEl.hidden = true; docEl.hidden = false; moreEl.hidden = false; sideEl.hidden = false;
   docEl.innerHTML = render(d.md);
 
   // Headings get stable ids in document order; the search uses the same order.
   const hs = docEl.querySelectorAll('h1, h2, h3, h4');
-  hs.forEach((h, i) => { h.id = d.id + '-' + i; if (h.tagName === 'H2' && /結論|今の|まず/.test(h.textContent)) h.classList.add('key'); });
+  hs.forEach((h, i) => { h.id = d.id + '-' + i; if (h.tagName === 'H2' && /まず|今日/.test(h.textContent)) h.classList.add('key'); });
+  pageHead(d);
   tocEl.innerHTML = '';
+  let late = false;
   docEl.querySelectorAll('h2, h3').forEach(h => {
+    if (h.tagName === 'H2') late = FOLD.test(h.textContent);
+    else if (late) return; // sub-chapters of folded sections would only add noise
     const a = document.createElement('a'); a.href = '#' + d.id + '/' + h.id.split('-').pop();
-    if (h.tagName === 'H3') a.className = 'sub';
+    if (h.tagName === 'H3') a.className = 'sub'; else if (late) a.className = 'late';
     a.dataset.target = h.id;
-    a.textContent = h.textContent.replace(/[((].*?[))]/g, '').trim(); tocEl.appendChild(a);
+    a.textContent = shortTitle(h); tocEl.appendChild(a);
   });
+  jumpList(d);
   $('.tocbox').open = wide.matches;
 
-  // Source lists are long and rarely read: fold everything under a 出典 heading.
+  // Sources, name tables and old records are rarely read: fold everything under those headings.
   docEl.querySelectorAll('h2').forEach(h => {
-    if (!/出典/.test(h.textContent)) return;
-    const box = document.createElement('details'); box.className = 'fold';
-    box.innerHTML = '<summary>出典の表を開く</summary>';
+    const m = FOLD.exec(h.textContent); if (!m) return;
+    const old = m[0] === '昔の記録';
+    const box = document.createElement('details'); box.className = old ? 'fold old' : 'fold';
+    box.innerHTML = '<summary>' + (old ? '昔の記録を開く(今のおすすめではありません)' : m[0] + 'の表を開く') + '</summary>';
     while (h.nextElementSibling && h.nextElementSibling.tagName !== 'H2') box.appendChild(h.nextElementSibling);
     h.after(box);
   });
@@ -218,7 +325,6 @@ function show(id, headingIndex) {
 
   const nNew = markNew(docEl);
   newNav.hidden = !nNew; $('.newcount').textContent = nNew;
-  try { localStorage.setItem('guide-tab', d.id); } catch (e) {}
 
   if (headingIndex != null) {
     const h = document.getElementById(d.id + '-' + headingIndex);
@@ -237,7 +343,7 @@ function spy() {
   let here = null;
   for (const a of tocEl.children) {
     const h = document.getElementById(a.dataset.target);
-    if (h && h.getBoundingClientRect().top < 140) here = a;
+    if (h && h.getClientRects().length && h.getBoundingClientRect().top < barEl.offsetHeight + 30) here = a;
   }
   for (const a of tocEl.children) a.classList.toggle('here', a === here);
   if (here && wide.matches) {
@@ -299,10 +405,11 @@ function markNew(root) {
 function route() {
   const m = location.hash.slice(1).split('/');
   if (qEl.value.trim()) { qEl.value = ''; }
-  // Without a link to a tab, reopen the tab read last time.
-  let last = null; if (!m[0]) { try { last = localStorage.getItem('guide-tab'); } catch (e) {} }
-  show(m[0] || last || DOCS[0].id, m[1] != null ? Number(m[1]) : null);
+  show(m[0] || DOCS[0].id, m[1] != null ? Number(m[1]) : null);
 }
+
+// The sticky bar changes height with the page and the screen; headings must stop below it.
+new ResizeObserver(() => document.documentElement.style.setProperty('--barh', barEl.offsetHeight + 'px')).observe(barEl);
 
 const topBtn = $('.totop');
 topBtn.addEventListener('click', () => window.scrollTo({ top: 0 }));
@@ -316,34 +423,28 @@ window.addEventListener('scroll', () => {
 function search(q) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) { show(current || DOCS[0].id); return; }
-  docEl.hidden = true; sideEl.hidden = true; newNav.hidden = true; resEl.hidden = false;
+  docEl.hidden = true; sideEl.hidden = true; moreEl.hidden = true; newNav.hidden = true; resEl.hidden = false;
   const hits = [];
   for (const d of DOCS) {
-    let hIndex = -1, hText = d.title;
+    let hIndex = -1, hText = d.title, old = false;
     for (const line of d.md.split('\n')) {
       const hm = line.match(/^(#{1,4})\s+(.*)/);
-      if (hm) { hIndex++; hText = hm[2]; }
+      if (hm) { hIndex++; hText = hm[2]; if (hm[1].length === 2) old = /昔の記録/.test(hText); }
       const low = line.toLowerCase();
-      if (words.every(w => low.includes(w))) hits.push({ d, hIndex, hText, line });
-      if (hits.length > 200) break;
+      if (words.every(w => low.includes(w))) hits.push({ d, hIndex, hText, line, old });
     }
   }
+  hits.sort((a, b) => a.old - b.old); // old records last
   if (!hits.length) { resEl.innerHTML = '<p class="none">見つかりませんでした</p>'; return; }
   const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
-  resEl.innerHTML = '<p class="none">' + hits.length + '件</p>' + hits.slice(0, 120).map(h => {
+  resEl.innerHTML = '<p class="none">' + hits.length + '件' + (hits.length > 120 ? '(はじめの120件)' : '') + '</p>' + hits.slice(0, 120).map(h => {
     const plain = h.line.replace(/<!--.*?-->/g, '').replace(/[*`#>|]/g, ' ').replace(/\s+/g, ' ').trim();
     const snip = esc(plain.length > 160 ? plain.slice(0, 160) + '…' : plain).replace(re, '<mark>$1</mark>');
     const where = esc(h.d.title + (h.hIndex >= 0 ? ' › ' + h.hText.replace(/[*`]/g, '') : ''));
-    return '<a class="hit" href="#' + h.d.id + (h.hIndex >= 0 ? '/' + h.hIndex : '') + '"><div class="where">' + where + '</div><div class="snip">' + snip + '</div></a>';
+    return '<a class="' + (h.old ? 'hit old' : 'hit') + '" href="#' + h.d.id + (h.hIndex >= 0 ? '/' + h.hIndex : '') + '"><div class="where">' + where + '</div><div class="snip">' + snip + '</div></a>';
   }).join('');
 }
 
-for (const d of DOCS) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.id = d.id; b.textContent = d.tab;
-  b.addEventListener('click', () => { if (location.hash === '#' + d.id) route(); else location.hash = d.id; });
-  tabsEl.appendChild(b);
-}
 let timer;
 qEl.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => search(qEl.value.trim()), 150); });
 window.addEventListener('hashchange', route);

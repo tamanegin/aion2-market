@@ -19,7 +19,7 @@ foreach ($c in $config) {
     $md = [regex]::Replace($md, $privateBlock, '')
     # Safety net: never publish local paths or an unclosed private block.
     if ($md -match '[A-Za-z]:\\Users\\' -or $md -match ('<!--\s*/?' + $private)) { throw "Private content left in $($c.path)" }
-    $docs += [ordered]@{ id = $c.id; tab = $c.tab; title = $c.title; file = (Split-Path $c.path -Leaf); md = $md }
+    $docs += [ordered]@{ id = $c.id; group = $c.group; mark = $c.mark; tab = $c.tab; desc = $c.desc; title = $c.title; file = (Split-Path $c.path -Leaf); md = $md }
 }
 
 $data = [ordered]@{ built = (Get-Date -Format 'yyyy-MM-dd HH:mm'); docs = $docs }
