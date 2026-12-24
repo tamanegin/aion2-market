@@ -37,7 +37,7 @@ a { color: var(--accent); }
 @media (max-width: 700px) { .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-right: 16px; } }
 .tabs button { flex: none; font: inherit; font-size: .85rem; line-height: 1.5; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 11px; cursor: pointer; }
 .tabs button[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #0f131b; font-weight: 700; }
-.groups button:focus-visible, .tabs button:focus-visible, .tile:focus-visible, .jump a:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .search { margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
 .fs { display: flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .fs button { font: inherit; font-size: .8rem; color: var(--muted); background: var(--panel); border: 0; padding: 8px 10px; cursor: pointer; }
@@ -53,13 +53,35 @@ a { color: var(--accent); }
 .toc { display: grid; padding: 0 6px 8px; }
 .toc a { display: block; font-size: .82rem; line-height: 1.45; text-decoration: none; color: var(--muted); padding: 4px 8px; border-left: 2px solid transparent; border-radius: 0 4px 4px 0; }
 .toc a.sub { padding-left: 24px; font-size: .76rem; }
-.toc a.late { opacity: .7; }
+.toc a.late { opacity: .85; }
 .toc a:hover { color: var(--fg); background: var(--panel2); }
 .toc a.here { color: var(--accent); border-left-color: var(--accent); background: var(--panel2); font-weight: 600; }
 @media (min-width: 980px) {
   .layout { grid-template-columns: 250px minmax(0, 1fr); }
   .side { position: sticky; top: calc(var(--barh, 150px) + 8px); align-self: start; max-height: calc(100vh - var(--barh, 150px) - 20px); overflow-y: auto; scrollbar-width: thin; }
   .tocbox > summary { pointer-events: none; list-style: none; }
+}
+/* Phones: only this one row stays on screen. It names the chapter being read and opens the chapter list. */
+@media (max-width: 979px) {
+  .bar { position: static; }
+  .layout { display: block; }
+  .side { position: sticky; top: 0; z-index: 4; }
+  [data-page="home"] .side { display: none; }
+  .tocbox { margin: 0; border-top: 0; border-radius: 0 0 8px 8px; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+  .tocbox > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--fg); }
+  .tocbox > summary::after { content: "章を選ぶ ▼"; flex: none; margin-left: auto; font-weight: 400; color: var(--accent); }
+  .tocbox[open] > summary::after { content: "閉じる ▲"; }
+  .chapter { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toc { position: absolute; left: 0; right: 0; max-height: 65vh; overflow-y: auto; overscroll-behavior: contain; background: var(--panel); border: 1px solid var(--line); border-radius: 0 0 8px 8px; }
+  .toc a { display: flex; align-items: center; min-height: 44px; font-size: .9rem; color: var(--fg); }
+  .toc a.sub { font-size: .85rem; color: var(--muted); }
+  .toc a.here { color: var(--accent); }
+  /* The tabs already say which page this is, so note pages start with the note itself */
+  body:not([data-page="home"]) :is(.title, .lead, .crumb) { display: none; }
+  .site a, .tabs button, .newnav button { display: inline-flex; align-items: center; }
+  .site a, .groups button, .tabs button, .newnav button, .fs button, .search input, .totop { min-height: 44px; }
+  .fs button { min-width: 40px; }
+  .search input { font-size: max(16px, 1rem); } /* below 16px iOS zooms the page on focus */
 }
 
 /* "Recently added" counter with a jump button */
@@ -68,20 +90,13 @@ a { color: var(--accent); }
 
 /* Sources, name tables and old records start folded */
 details.fold { margin: 8px 0 12px; }
-details.fold > summary { cursor: pointer; color: var(--accent); font-size: .88rem; padding: 6px 0; }
+details.fold > summary { cursor: pointer; color: var(--accent); font-size: .88rem; padding: 10px 0; }
 details.fold.old { border: 1px dashed var(--line); border-radius: 8px; padding: 2px 14px; }
 details.fold.old > summary { color: var(--muted); }
 
-/* Page head: where am I, how fresh is it, jump list */
+/* Page head: where am I, how fresh is it */
 .crumb { font-size: .8rem; color: var(--muted); margin-top: 14px; }
 .stamp { display: inline-block; font-size: .8rem; color: var(--gold); background: var(--gold-bg); border-radius: 4px; padding: 1px 8px; margin: 0 0 6px; }
-.jump { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; padding: 10px 12px; }
-.jump b { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
-.jump div { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.jump a { display: flex; align-items: center; min-height: 40px; font-size: .85rem; line-height: 1.35; text-decoration: none; background: var(--panel2); border-radius: 6px; padding: 5px 10px; }
-.jump a.late { color: var(--muted); }
-@media (min-width: 980px) { .jump { display: none; } }
-@media (max-width: 979px) { .side { display: none; } }
 
 /* Tiles: the menu on the front page and at the foot of every page */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 8px 0 18px; }
@@ -114,10 +129,13 @@ details.fold.old > summary { color: var(--muted); }
 .doc hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
 .doc strong { color: #fff; }
 .tw { overflow-x: auto; margin: 8px 0 12px; border: 1px solid var(--line); border-radius: 8px; }
+/* The right edge fades out while more columns are hidden there */
+.tw.cut { mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
 .doc table { border-collapse: collapse; width: 100%; font-size: .88rem; }
 .doc th, .doc td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 6em; }
 @media (max-width: 520px) { .doc table { font-size: .84rem; } .doc th, .doc td { padding: 6px 8px; min-width: 5em; } }
-.doc th { background: var(--panel2); color: var(--muted); font-weight: 600; white-space: nowrap; }
+.doc th { background: var(--panel2); color: var(--muted); font-weight: 600; }
+@media (min-width: 521px) { .doc th { white-space: nowrap; } }
 .doc tr:last-child td { border-bottom: 0; }
 .doc tbody td { background: var(--bg); }
 .doc tbody tr:nth-child(even) td { background: #131822; }
@@ -136,14 +154,14 @@ details.fold.old > summary { color: var(--muted); }
 .hit.old { opacity: .65; }
 .hit .snip { font-size: .88rem; overflow-wrap: anywhere; }
 mark { background: var(--mark); color: #fff; border-radius: 2px; padding: 0 1px; }
-.flash { animation: flash 1.6s ease-out; }
+.flash, .doc tr.flash td { animation: flash 2.5s ease-out; }
 @keyframes flash { from { background: var(--mark); } }
 .foot { margin-top: 40px; color: var(--muted); font-size: .8rem; }
 /* Dates written in the notes that fall within a few days of the build get a "new" mark */
 .new { background: var(--gold-bg); color: var(--gold); border-radius: 4px; padding: 0 4px; font-weight: 600; }
 .new::before { content: "新 "; font-size: .78em; }
 .totop { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 6; font: inherit; font-size: .85rem; color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
-.totop:hover, .totop:focus-visible { border-color: var(--accent); outline: none; }
+.totop:hover { border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -164,7 +182,7 @@ mark { background: var(--mark); color: #fff; border-radius: 2px; padding: 0 1px;
 
   <div class="layout">
     <aside class="side">
-      <details class="tocbox"><summary>この中の章</summary><nav class="toc" aria-label="この中の章"></nav></details>
+      <details class="tocbox"><summary><span class="chapter">この中の章</span></summary><nav class="toc" aria-label="この中の章"></nav></details>
     </aside>
     <main>
       <div class="newnav" hidden><span><span class="new">日付</span> = 最近足した所(<b class="newcount"></b>か所)</span><button type="button" class="newnext">次の「新」へ ↓</button></div>
@@ -184,6 +202,7 @@ const DOCS = GUIDE.docs;
 const $ = s => document.querySelector(s);
 const groupsEl = $('.groups'), barEl = $('.bar'), moreEl = $('.more');
 const tabsEl = $('.tabs'), docEl = $('.doc'), tocEl = $('.toc'), sideEl = $('.side'), resEl = $('.results'), qEl = $('#q');
+const tocBox = $('.tocbox'), tocSummary = $('.tocbox > summary');
 const newNav = $('.newnav'), wide = matchMedia('(min-width: 980px)');
 let current = null;
 
@@ -219,7 +238,9 @@ function render(md) {
 }
 
 const FOLD = /出典|名前の対応|昔の記録/;
-const shortTitle = h => h.textContent.replace(/[((].*?[))]/g, '').trim();
+const KEY = /まず|今日/; // the chapters to read first
+const shortText = s => s.replace(/[*`]/g, '').replace(/[((].*?[))]/g, '').trim();
+const shortTitle = h => shortText(h.textContent);
 
 function tile(d) {
   return '<a class="tile" href="#' + d.id + '"><i aria-hidden="true">' + esc(d.mark) + '</i><div><b>' + esc(d.tab) + '</b><span>' + esc(d.desc) + '</span></div></a>';
@@ -267,24 +288,28 @@ function pageHead(d) {
   if (date && d.id !== 'home') { const s = document.createElement('div'); s.className = 'stamp'; s.textContent = '最終更新 ' + (+date[1]) + '年' + (+date[2]) + '月' + (+date[3]) + '日'; h1.after(s); }
 }
 
-// Phones have no side list, so chapters are offered as buttons at the top of the note.
-function jumpList(d) {
-  const first = docEl.querySelector('h2'); if (!first || d.id === 'home') return;
-  const box = document.createElement('nav'); box.className = 'jump'; box.setAttribute('aria-label', '目次');
-  box.innerHTML = '<b>目次(押すと、その章へ)</b><div>' + [...tocEl.children].filter(a => !a.classList.contains('sub')).map(a => '<a class="' + a.className + '" href="' + a.getAttribute('href') + '">' + esc(a.textContent) + '</a>').join('') + '</div>';
-  first.before(box);
+// The hit element for the nth line under heading h that contains every search word.
+function findHit(h, { words, nth }) {
+  const found = [], all = [...docEl.querySelectorAll('h1, h2, h3, h4, tr, li, p')];
+  for (const el of all.slice(all.indexOf(h))) {
+    if (el !== h && /^H\d$/.test(el.tagName)) break;
+    const text = el.textContent.toLowerCase();
+    if (words.every(w => text.includes(w))) found.push(el);
+  }
+  return found[Math.min(nth, found.length - 1)] || h;
 }
 
-function show(id, headingIndex) {
+function show(id, headingIndex, hit) {
   const d = DOCS.find(x => x.id === id) || DOCS[0];
   current = d.id;
+  document.body.dataset.page = d.id;
   drawNav(d);
   resEl.hidden = true; docEl.hidden = false; moreEl.hidden = false; sideEl.hidden = false;
   docEl.innerHTML = render(d.md);
 
   // Headings get stable ids in document order; the search uses the same order.
   const hs = docEl.querySelectorAll('h1, h2, h3, h4');
-  hs.forEach((h, i) => { h.id = d.id + '-' + i; if (h.tagName === 'H2' && /まず|今日/.test(h.textContent)) h.classList.add('key'); });
+  hs.forEach((h, i) => { h.id = d.id + '-' + i; if (h.tagName === 'H2' && KEY.test(h.textContent)) h.classList.add('key'); });
   pageHead(d);
   tocEl.innerHTML = '';
   let late = false;
@@ -296,8 +321,7 @@ function show(id, headingIndex) {
     a.dataset.target = h.id;
     a.textContent = shortTitle(h); tocEl.appendChild(a);
   });
-  jumpList(d);
-  $('.tocbox').open = wide.matches;
+  tocBox.open = wide.matches;
 
   // Sources, name tables and old records are rarely read: fold everything under those headings.
   docEl.querySelectorAll('h2').forEach(h => {
@@ -310,7 +334,7 @@ function show(id, headingIndex) {
   });
 
   // Wide tables scroll inside their own box instead of widening the page.
-  docEl.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'tw'; t.replaceWith(w); w.appendChild(t); });
+  docEl.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'tw'; t.replaceWith(w); w.appendChild(t); watchCut(w); });
 
   // Links and code spans that point at another note become tab switches.
   docEl.querySelectorAll('a[href]').forEach(a => {
@@ -325,27 +349,42 @@ function show(id, headingIndex) {
 
   const nNew = markNew(docEl);
   newNav.hidden = !nNew; $('.newcount').textContent = nNew;
+  setStickyHeight();
 
   if (headingIndex != null) {
     const h = document.getElementById(d.id + '-' + headingIndex);
     if (h) {
-      const fold = h.closest('details.fold'); if (fold) fold.open = true;
-      h.scrollIntoView({ block: 'start' }); h.classList.add('flash'); spy(); return;
+      const next = h.nextElementSibling;
+      const fold = next && next.matches('details.fold') ? next : h.closest('details.fold'); if (fold) fold.open = true;
+      const target = hit ? findHit(h, hit) : h;
+      target.scrollIntoView({ block: target === h ? 'start' : 'center' }); target.classList.add('flash'); spy(); return;
     }
   }
   window.scrollTo({ top: 0 });
   spy();
 }
 
-// Highlight the chapter being read in the side list.
+// Mark a table box while it still has columns hidden on the right.
+function watchCut(box) {
+  const update = () => box.classList.toggle('cut', box.scrollLeft + box.clientWidth < box.scrollWidth - 4);
+  box.addEventListener('scroll', update, { passive: true });
+  const ro = new ResizeObserver(update); ro.observe(box); ro.observe(box.firstChild);
+}
+
+// What stays at the top of the screen: the tab bar on wide screens, the chapter row on phones.
+const stickyHeight = () => (wide.matches ? barEl : tocSummary).offsetHeight;
+function setStickyHeight() { document.documentElement.style.setProperty('--barh', stickyHeight() + 'px'); }
+
+// Highlight the chapter being read in the chapter list, and name it in the phone's chapter row.
 function spy() {
   if (docEl.hidden) return;
-  let here = null;
+  let here = null, chapter = null;
   for (const a of tocEl.children) {
     const h = document.getElementById(a.dataset.target);
-    if (h && h.getClientRects().length && h.getBoundingClientRect().top < barEl.offsetHeight + 30) here = a;
+    if (h && h.getClientRects().length && h.getBoundingClientRect().top < stickyHeight() + 30) { here = a; if (!a.classList.contains('sub')) chapter = a; }
   }
   for (const a of tocEl.children) a.classList.toggle('here', a === here);
+  $('.chapter').textContent = wide.matches ? 'この中の章' : !here ? '目次' : (chapter && chapter !== here ? chapter.textContent + ' › ' : '') + here.textContent;
   if (here && wide.matches) {
     const r = here.getBoundingClientRect(), s = sideEl.getBoundingClientRect();
     if (r.top < s.top || r.bottom > s.bottom) here.scrollIntoView({ block: 'nearest' });
@@ -373,9 +412,23 @@ document.querySelectorAll('.fs button').forEach(b => b.addEventListener('click',
 let savedFs = null; try { savedFs = localStorage.getItem('guide-fs'); } catch (e) {}
 setFs(savedFs || '16px');
 
-// On narrow screens the chapter list folds away after a pick.
-tocEl.addEventListener('click', () => { if (!wide.matches) $('.tocbox').open = false; });
-wide.addEventListener('change', () => { $('.tocbox').open = wide.matches; });
+// On narrow screens the chapter list opens at the current chapter and closes after a pick, a tap outside or Escape.
+tocBox.addEventListener('toggle', () => {
+  const on = tocEl.querySelector('.here');
+  if (tocBox.open && !wide.matches && on) tocEl.scrollTop = on.offsetTop - tocEl.clientHeight / 3;
+});
+document.addEventListener('click', e => { if (!wide.matches && !tocSummary.contains(e.target)) tocBox.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !wide.matches && tocBox.open) { tocBox.open = false; tocSummary.focus(); } });
+wide.addEventListener('change', () => { tocBox.open = wide.matches; setStickyHeight(); spy(); });
+
+// Search results carry the words to look for. A link to the address already open fires no hashchange, so route it here.
+let pendingHit = null;
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (a.dataset.nth) pendingHit = { words: searchWords(), nth: Number(a.dataset.nth) };
+  if (a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
+});
 
 // Wrap dates like "(10/25" or "10/25 追加" written on the build day or the day before.
 // Returns how many were marked.
@@ -404,49 +457,59 @@ function markNew(root) {
 
 function route() {
   const m = location.hash.slice(1).split('/');
+  const hit = pendingHit; pendingHit = null;
   if (qEl.value.trim()) { qEl.value = ''; }
-  show(m[0] || DOCS[0].id, m[1] != null ? Number(m[1]) : null);
+  show(m[0] || DOCS[0].id, m[1] != null ? Number(m[1]) : null, hit);
 }
 
-// The sticky bar changes height with the page and the screen; headings must stop below it.
-new ResizeObserver(() => document.documentElement.style.setProperty('--barh', barEl.offsetHeight + 'px')).observe(barEl);
+// The sticky row changes height with the page, the screen and the text size; headings must stop below it.
+const stickyWatch = new ResizeObserver(setStickyHeight); stickyWatch.observe(barEl); stickyWatch.observe(tocSummary);
 
 const topBtn = $('.totop');
 topBtn.addEventListener('click', () => window.scrollTo({ top: 0 }));
 let spyFrame = 0;
 window.addEventListener('scroll', () => {
-  topBtn.hidden = window.scrollY < 800;
+  topBtn.hidden = window.scrollY < 500;
   if (!spyFrame) spyFrame = requestAnimationFrame(() => { spyFrame = 0; spy(); });
 }, { passive: true });
 
 // Search: every line of every note, grouped under the heading it belongs to.
-function search(q) {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+// Headings come first, then the "まずここだけ" chapters, then the rest; sources and old records are last.
+const searchWords = () => qEl.value.toLowerCase().split(/\s+/).filter(Boolean);
+function snippet(line, words) {
+  const plain = line.replace(/<!--.*?-->/g, '').replace(/^\s*(?:[-+]|\d+\.)\s+/, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*\||\|\s*$/g, '').replace(/\|/g, ' / ').replace(/[*`#>]/g, ' ').replace(/\s+/g, ' ').trim();
+  const at = Math.min(...words.map(w => plain.toLowerCase().indexOf(w)).filter(i => i >= 0));
+  const from = at > 120 && at < Infinity ? at - 60 : 0; // keep the match visible in long lines
+  return (from ? '…' : '') + plain.slice(from, from + 160) + (plain.length > from + 160 ? '…' : '');
+}
+function search() {
+  const words = searchWords();
   if (!words.length) { show(current || DOCS[0].id); return; }
   docEl.hidden = true; sideEl.hidden = true; moreEl.hidden = true; newNav.hidden = true; resEl.hidden = false;
   const hits = [];
   for (const d of DOCS) {
-    let hIndex = -1, hText = d.title, old = false;
+    let hIndex = -1, chapter = '', hText = '', late = false, key = false, nth = 0;
     for (const line of d.md.split('\n')) {
       const hm = line.match(/^(#{1,4})\s+(.*)/);
-      if (hm) { hIndex++; hText = hm[2]; if (hm[1].length === 2) old = /昔の記録/.test(hText); }
+      if (hm) {
+        hIndex++; nth = 0; hText = shortText(hm[2]);
+        if (hm[1].length < 3) { chapter = hText; late = FOLD.test(hm[2]); key = KEY.test(hm[2]); }
+      }
       const low = line.toLowerCase();
-      if (words.every(w => low.includes(w))) hits.push({ d, hIndex, hText, line, old });
+      if (words.every(w => low.includes(w))) hits.push({ d, hIndex, line, late, nth: nth++, rank: late ? 3 : hm ? 0 : key ? 1 : 2, where: [d.tab, chapter, hText === chapter ? '' : hText].filter(Boolean).join(' › ') });
     }
   }
-  hits.sort((a, b) => a.old - b.old); // old records last
+  hits.sort((a, b) => a.rank - b.rank);
   if (!hits.length) { resEl.innerHTML = '<p class="none">見つかりませんでした</p>'; return; }
   const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
   resEl.innerHTML = '<p class="none">' + hits.length + '件' + (hits.length > 120 ? '(はじめの120件)' : '') + '</p>' + hits.slice(0, 120).map(h => {
-    const plain = h.line.replace(/<!--.*?-->/g, '').replace(/[*`#>|]/g, ' ').replace(/\s+/g, ' ').trim();
-    const snip = esc(plain.length > 160 ? plain.slice(0, 160) + '…' : plain).replace(re, '<mark>$1</mark>');
-    const where = esc(h.d.title + (h.hIndex >= 0 ? ' › ' + h.hText.replace(/[*`]/g, '') : ''));
-    return '<a class="' + (h.old ? 'hit old' : 'hit') + '" href="#' + h.d.id + (h.hIndex >= 0 ? '/' + h.hIndex : '') + '"><div class="where">' + where + '</div><div class="snip">' + snip + '</div></a>';
+    const snip = esc(snippet(h.line, words)).replace(re, '<mark>$1</mark>');
+    return '<a class="' + (h.late ? 'hit old' : 'hit') + '" data-nth="' + h.nth + '" href="#' + h.d.id + (h.hIndex >= 0 ? '/' + h.hIndex : '') + '"><div class="where">' + esc(h.where) + '</div><div class="snip">' + snip + '</div></a>';
   }).join('');
 }
 
 let timer;
-qEl.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => search(qEl.value.trim()), 150); });
+qEl.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 150); });
 window.addEventListener('hashchange', route);
 route();
 </script>
